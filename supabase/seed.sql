@@ -4,7 +4,7 @@ values (
   'd1000000-0000-4000-8000-000000000001',
   'Kiosco Verde',
   '5493804926864',
-  'KIOSCOVERDE.MP',
+  'KIOSCOVERDE.',
   '19:00',
   '01:30'
 )

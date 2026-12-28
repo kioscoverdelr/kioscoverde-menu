@@ -6,8 +6,14 @@ export function isSupabaseConfigured(): boolean {
   return url.startsWith("http");
 }
 
+/** Solo el origen (https://xxx.supabase.co): un path pegado de más, como /rest/v1/, rompe las consultas. */
 export function supabaseUrl(): string {
-  return process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return raw;
+  }
 }
 
 export function supabaseAnonKey(): string {

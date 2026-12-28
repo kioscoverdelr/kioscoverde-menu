@@ -43,7 +43,7 @@ npx tsc --noEmit && npm run lint && npm run build
 
 | Variable | Dónde | Uso |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | local y Vercel | URL del proyecto |
+| `NEXT_PUBLIC_SUPABASE_URL` | local y Vercel | URL del proyecto, solo el origen: `https://xxxx.supabase.co` (sin `/rest/v1/`) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | local y Vercel | Clave pública (lectura del menú y login) |
 | `SUPABASE_SERVICE_ROLE_KEY` | **solo servidor** (local y Vercel) | Guardar pedidos. Nunca con prefijo `NEXT_PUBLIC_` |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | opcional | Número por defecto si la base no responde (`5493804926864`) |

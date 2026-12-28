@@ -177,7 +177,9 @@ create policy "admin reads own admin row" on admins
 
 -- ------------------------------------------------------------- permisos
 
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
+-- El servidor guarda pedidos con la service role (ver src/app/actions/order.ts).
+grant select, insert, delete on orders, order_items to service_role;
 grant select on store_settings, categories, subcategories, products to anon;
 grant select, insert, update, delete on store_settings, categories, subcategories, products to authenticated;
 grant select on orders, order_items, admins to authenticated;
