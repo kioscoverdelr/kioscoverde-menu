@@ -1,0 +1,32 @@
+src/
+├── app/
+│   ├── layout.tsx              # Metadata OG, fuente, theme-color negro
+│   ├── globals.css             # Estilos base Tailwind dark mode
+│   ├── page.tsx                # Menú público (Server Component desde Supabase)
+│   └── admin/
+│       ├── login/page.tsx      # Inicio de sesión administrador
+│       ├── page.tsx            # Dashboard CRUD de categorías, productos, promos e imágenes
+│       └── actions.ts          # Server Actions protegidas + revalidatePath('/')
+├── components/
+│   ├── Header.tsx              # Branding, horario/banner sutil, buscar/compartir
+│   ├── CategoryTabs.tsx    # Tabs sticky con scroll-spy
+│   ├── ProductCard.tsx         # Tarjeta mobile-first con foto, badge bebida y botón agregar
+│   ├── ProductModal.tsx    # Bottom sheet para detalle, variantes y nota
+│   ├── StickyCartBar.tsx       # Barra inferior fija con contador y total
+│   ├── CartDrawer.tsx          # Carrito completo, notas, nombre, pago, alias y WhatsApp
+│   ├── Toast.tsx               # Notificación flotante corta
+│   └── admin/                  # Formularios, uploader de imagen comprimida y toggles de stock
+├── config/
+│   └── store.ts                # Valores fallback (WHATSAPP_NUMBER, alias, horarios)
+├── lib/
+│   └── supabase/
+│       ├── client.ts           # Cliente browser
+│       └── server.ts           # Cliente server / cookies
+├── context/
+│   └── CartContext.tsx         # Estado del carrito + persistencia en localStorage
+└── utils/
+    ├── formatCurrency.ts       # Formato ARS ($16.000)
+    └── buildWhatsAppUrl.ts     # Generador del número #XXX y mensaje URL-encoded
+supabase/
+├── schema.sql                  # Tablas, relaciones y políticas RLS
+└── seed.sql                    # Carga inicial exacta del catálogo de Kiosco Verde

@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kiosco Verde
 
-## Getting Started
+Menú mobile-first con pedido por WhatsApp y panel `/admin` para el dueño.
+Next.js (App Router) + TypeScript + Tailwind + Supabase.
 
-First, run the development server:
+Sin Supabase configurado, el menú funciona igual con el catálogo local (`src/data/seed-data.mjs`).
+El panel `/admin` y el guardado de pedidos necesitan Supabase.
+
+## Desarrollo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # completar con tus valores (ver abajo)
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Comprobaciones antes de publicar:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx tsc --noEmit && npm run lint && npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Configurar Supabase (una vez)
 
-## Learn More
+1. Crear un proyecto en Supabase (plan gratuito).
+2. **SQL Editor**: ejecutar `supabase/schema.sql` completo y después `supabase/seed.sql`
+   (el catálogo de la carta). Si cambian precios o productos en la carta, regenerar con
+   `node scripts/generate-seed.mjs` y volver a ejecutar el seed, o editar todo desde `/admin`.
+3. **Authentication > Providers > Email**: desactivar **"Allow new users to sign up"**
+   para que nadie se registre solo.
+4. **Authentication > Users**: crear el usuario administrador (email y contraseña).
+5. **SQL Editor**: dar permisos de administrador al usuario (reemplazar el email):
 
-To learn more about Next.js, take a look at the following resources:
+   ```sql
+   insert into admins (user_id)
+   select id from auth.users where email = 'tu-email@ejemplo.com'
+   on conflict do nothing;
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+6. **Settings > API**: copiar la URL del proyecto, la clave `anon` y la clave `service_role`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Variables de entorno
 
-## Deploy on Vercel
+| Variable | Dónde | Uso |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | local y Vercel | URL del proyecto |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | local y Vercel | Clave pública (lectura del menú y login) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **solo servidor** (local y Vercel) | Guardar pedidos. Nunca con prefijo `NEXT_PUBLIC_` |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | opcional | Número por defecto si la base no responde (`5493804926864`) |
+| `NEXT_PUBLIC_SITE_URL` | opcional | URL pública para los links de compartir/Open Graph |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Los valores de WhatsApp y alias también se editan desde `/admin` (sección **Configuración del local**).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy en Vercel
+
+1. Importar el repositorio en Vercel (plan Hobby).
+2. Cargar las variables de entorno de la tabla (en **Production**).
+3. Deploy. Después de cada cambio en `/admin`, el menú público se actualiza solo.
+
+## Estructura
+
+- `src/app/page.tsx`: menú público (Server Component, catálogo cacheado con `cacheTag("menu")`).
+- `src/app/actions/order.ts`: valida el pedido, recalcula precios desde la base y guarda `orders` / `order_items`.
+- `src/app/admin/`: login, panel y acciones del panel (cada una exige administrador).
+- `src/proxy.ts`: protege `/admin` y refresca la sesión.
+- `src/lib/menu.ts`: lectura del menú; si Supabase falla, usa el catálogo local.
+- `src/context/CartContext.tsx`: carrito persistido en `localStorage`.
+- `supabase/schema.sql`: tablas, RLS, función `is_admin()` y bucket `menu-images`.
+
+## Reglas de negocio
+
+- Horario de cocina 19:00 a 01:30 (cruza medianoche). Fuera de horario se muestra un aviso, sin bloquear el pedido.
+- Bebida: nunca se muestra "sin bebida". Solo aparece el texto verde cuando `includes_drink` es verdadero.
+- Producto **oculto** (`is_available = false`): no aparece en el menú.
+- Producto **agotado** (`is_agotado = true`): se muestra en gris, con badge, sin poder agregarlo.
+- Pedidos: número de 3 cifras (100 a 999), único por día. Si el guardado falla, WhatsApp se abre igual y la pantalla avisa.
+
+## Pendientes antes de anunciar el local
+
+- Reemplazar el WhatsApp y el alias de prueba por los reales (desde `/admin`).
+- Probar en un celular real: horario de madrugada, agotado, oculto, bebida, transferencia + copiar alias, vuelta desde WhatsApp, login admin.
