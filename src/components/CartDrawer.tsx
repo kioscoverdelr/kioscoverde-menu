@@ -166,7 +166,7 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
                 maxLength={MAX_GENERAL_NOTE_LENGTH}
                 value={cart.generalNote}
                 onChange={(event) => cart.setGeneralNote(event.target.value)}
-                placeholder="Ej: sin cubiertos"
+                placeholder="Ej: sin mostaza"
                 className="w-full resize-none rounded-xl border border-line bg-ink px-3.5 py-3 text-base outline-none placeholder:text-zinc-600 focus:border-brand"
               />
             </div>

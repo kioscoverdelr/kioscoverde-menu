@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
 import { SignOutButton } from "@/components/admin/SignOutButton";
@@ -16,6 +17,9 @@ export default function AdminPage() {
 }
 
 async function AdminContent() {
+  // El panel depende de la sesión y de la hora del día de negocio: se renderiza por pedido.
+  await connection();
+
   if (!isSupabaseConfigured()) redirect("/admin/login");
 
   const supabase = await createClient();

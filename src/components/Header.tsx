@@ -49,17 +49,12 @@ export function Header({ storeName, openingTime, closingTime }: HeaderProps) {
             <span className="text-brand">{storeName.split(" ")[0]}</span>{" "}
             {storeName.split(" ").slice(1).join(" ")}
           </h1>
-          <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-            <span
-              aria-hidden="true"
-              className={`inline-block size-2 rounded-full ${open ? "bg-brand" : "bg-zinc-600"}`}
-            />
-            {open === null
-              ? `Cocina de ${openingTime} a ${closingTime} hs`
-              : open
-                ? `Abierto · cocina hasta ${closingTime} hs`
-                : `Cocina de ${openingTime} a ${closingTime} hs`}
-          </p>
+          {open === true && (
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
+              <span aria-hidden="true" className="inline-block size-2 rounded-full bg-brand" />
+              Abierto · cocina hasta {closingTime} hs
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -73,7 +68,7 @@ export function Header({ storeName, openingTime, closingTime }: HeaderProps) {
 
       {open === false && (
         <p className="mx-4 mb-3 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-muted">
-          Se atiende en cocina aprox. de {openingTime} a {closingTime} hs — podés ir armando tu pedido.
+          Se atiende en cocina aprox. de {openingTime} a {closingTime} hs — igual podés enviar tu pedido.
         </p>
       )}
     </>

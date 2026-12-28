@@ -36,8 +36,26 @@ export function MenuApp(props: MenuAppProps) {
   );
 }
 
-function MenuView({ settings, categories }: MenuAppProps) {
+/**
+ * Pestaña "Promos" al principio: reúne los productos marcados como promo de cada
+ * categoría (hoy, las de hamburguesas y pizzas). Si no hay promos, no aparece.
+ */
+function withPromosTab(baseCategories: MenuCategory[]): MenuCategory[] {
+  const subcategories = baseCategories.flatMap((category) => {
+    const products = category.subcategories
+      .flatMap((subcategory) => subcategory.products)
+      .filter((product) => product.isPromo);
+    return products.length > 0
+      ? [{ id: `promo-${category.slug}`, name: category.name, note: null, products }]
+      : [];
+  });
+  if (subcategories.length === 0) return baseCategories;
+  return [{ id: "promos", name: "Promos", slug: "promos", subcategories }, ...baseCategories];
+}
+
+function MenuView({ settings, categories: baseCategories }: MenuAppProps) {
   const cart = useCart();
+  const categories = useMemo(() => withPromosTab(baseCategories), [baseCategories]);
   const [query, setQuery] = useState("");
   const [activeSlug, setActiveSlug] = useState<string | null>(categories[0]?.slug ?? null);
   const [selected, setSelected] = useState<MenuProduct | null>(null);
