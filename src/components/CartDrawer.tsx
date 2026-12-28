@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { placeOrder } from "@/app/actions/order";
 import { BottomSheet } from "@/components/BottomSheet";
@@ -30,6 +30,8 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
   const [nameOpen, setNameOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Bloqueo síncrono: dos toques antes del re-render no pueden crear dos pedidos.
+  const sendingRef = useRef(false);
 
   if (!cart.drawerOpen) return null;
 
@@ -44,6 +46,8 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
         : null;
 
   async function submit(name: string, website: string) {
+    if (sendingRef.current) return;
+    sendingRef.current = true;
     setSubmitting(true);
     setError(null);
 
@@ -86,6 +90,7 @@ export function CartDrawer({ settings }: { settings: StoreSettings }) {
       win?.close();
       setError("No pudimos enviar el pedido. Revisá tu conexión e intentá de nuevo.");
     } finally {
+      sendingRef.current = false;
       setSubmitting(false);
     }
   }

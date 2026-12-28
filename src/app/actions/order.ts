@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { loadMenu } from "@/lib/menu";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import type { MenuProduct, PaymentMethod } from "@/lib/types";
 import {
   buildOrderMessage,
@@ -59,23 +60,38 @@ export type PlaceOrderResult = { ok: true; order: PlacedOrder } | { ok: false; e
 // pueden convivir, así que es una barrera contra spam casual, no una garantía.
 const requestLog = new Map<string, number[]>();
 
-function allowRequest(clientKey: string): boolean {
+function evictStaleClients(now: number) {
+  for (const [key, times] of requestLog) {
+    if (times.every((t) => now - t >= RATE_WINDOW_MS)) requestLog.delete(key);
+  }
+  // Si sigue lleno, se descarta el más antiguo en vez de reiniciar el límite de todos.
+  while (requestLog.size >= MAX_TRACKED_CLIENTS) {
+    const oldest = requestLog.keys().next().value;
+    if (oldest === undefined) break;
+    requestLog.delete(oldest);
+  }
+}
+
+function allowRequest(key: string): boolean {
   const now = Date.now();
-  const recent = (requestLog.get(clientKey) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  const recent = (requestLog.get(key) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
   if (recent.length >= RATE_MAX_ORDERS) {
-    requestLog.set(clientKey, recent);
+    requestLog.set(key, recent);
     return false;
   }
   recent.push(now);
-  if (requestLog.size >= MAX_TRACKED_CLIENTS) requestLog.clear();
-  requestLog.set(clientKey, recent);
+  if (!requestLog.has(key)) evictStaleClients(now);
+  requestLog.set(key, recent);
   return true;
 }
 
+/**
+ * IP del cliente según la plataforma. No se usa x-forwarded-for: el primer valor
+ * lo puede falsificar cualquiera. x-vercel-forwarded-for lo escribe Vercel.
+ */
 async function clientKey(): Promise<string> {
   const h = await headers();
-  const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || h.get("x-real-ip") || "desconocido";
+  return h.get("x-vercel-forwarded-for") || h.get("x-real-ip") || "desconocido";
 }
 
 function text(value: unknown, max: number): string {
@@ -199,8 +215,16 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
     };
   }
 
-  // Los precios salen siempre de la base (o del catálogo local), nunca del cliente.
+  // Los precios salen siempre de la base, nunca del cliente.
   const menu = await loadMenu();
+  // Si Supabase está configurado pero la lectura falló, el catálogo local puede
+  // tener precios viejos o productos agotados: no se acepta el pedido.
+  if (menu.source === "fallback" && isSupabaseConfigured()) {
+    return {
+      ok: false,
+      error: "No podemos confirmar los precios en este momento. Intentá de nuevo en unos minutos.",
+    };
+  }
   const products = new Map<string, MenuProduct>();
   for (const category of menu.categories) {
     for (const subcategory of category.subcategories) {

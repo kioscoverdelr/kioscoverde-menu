@@ -34,13 +34,18 @@ export function minutesInTimeZone(date: Date, timeZone: string): number {
   return hour * 60 + minute;
 }
 
+/** Corte del día de negocio: antes de esta hora cuenta como el día anterior (la cocina cierra 01:30). */
+const BUSINESS_DAY_CUTOFF_HOURS = 6;
+
+/** Día de negocio (YYYY-MM-DD). Un pedido de 00:30 pertenece al turno de la noche anterior. */
 export function businessDay(date: Date, timeZone = "America/Argentina/Buenos_Aires"): string {
+  const shifted = new Date(date.getTime() - BUSINESS_DAY_CUTOFF_HOURS * 60 * 60 * 1000);
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(date);
+  }).format(shifted);
 }
 
 export const STORE_TIME_ZONE = "America/Argentina/Buenos_Aires";

@@ -139,8 +139,19 @@ create policy "admin write subcategories" on subcategories
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "public read available products" on products;
+-- Un producto es público solo si está disponible y su subcategoría y categoría están activas.
 create policy "public read available products" on products
-  for select to anon using (is_available = true);
+  for select to anon using (
+    is_available = true
+    and exists (
+      select 1
+      from subcategories s
+      join categories c on c.id = s.category_id
+      where s.id = products.subcategory_id
+        and s.is_active = true
+        and c.is_active = true
+    )
+  );
 
 drop policy if exists "admin read products" on products;
 create policy "admin read products" on products

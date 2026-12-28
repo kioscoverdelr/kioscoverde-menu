@@ -62,11 +62,12 @@ function capitalize(value: string) {
 }
 
 function price(value: unknown): number {
-  const amount = Number(value);
-  if (!Number.isInteger(amount) || amount < 0 || amount > 10_000_000) {
+  // Number("") y Number(null) dan 0: se exige texto de solo dígitos para no guardar $0 por error.
+  const raw = typeof value === "number" ? String(value) : typeof value === "string" ? value.trim() : "";
+  if (!/^\d{1,8}$/.test(raw) || Number(raw) > 10_000_000) {
     fail("El precio tiene que ser un número entero en pesos, sin decimales.");
   }
-  return amount;
+  return Number(raw);
 }
 
 function flag(value: unknown): boolean {
