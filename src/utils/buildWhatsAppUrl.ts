@@ -35,26 +35,26 @@ export function buildOrderMessage(input: {
 
   for (const item of input.items) {
     const subtotal = item.unitPrice * item.quantity;
-    lines.push(`- *${item.quantity}* - ${item.name} — ${formatCurrency(subtotal)}`);
+    lines.push(`- *${item.quantity}×* ${item.name} — ${formatCurrency(subtotal)}`);
     const note = item.note?.trim();
-    if (note) lines.push(`  _Nota: ${note}_`);
+    if (note) lines.push(`    _Nota: ${note}_`);
     const drink = drinkText(item);
-    if (drink) lines.push(`  _${drink}_`);
+    if (drink) lines.push(`    _${drink}_`);
     lines.push("");
   }
 
-  const note = input.generalNote?.trim();
-  if (note) lines.push(`*Aclaración:* ${note}`);
-
   const total = input.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-  lines.push(`*Total estimado:* ${formatCurrency(total)}`);
   lines.push(
+    `*Total estimado:* ${formatCurrency(total)}`,
     input.paymentMethod === "transferencia"
       ? "*Medio de pago:* Transferencia (adjunto comprobante)"
       : "*Medio de pago:* Efectivo",
   );
 
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+  const note = input.generalNote?.trim();
+  if (note) lines.push(`*Aclaración:* ${note}`);
+
+  return lines.join("\n");
 }
 
 export function buildWhatsAppUrl(whatsappNumber: string, message: string): string {
