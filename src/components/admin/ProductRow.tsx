@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Pencil, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Pencil, Trash2, X } from "lucide-react";
 import {
   deleteProduct,
   moveProduct,
@@ -84,18 +84,16 @@ export function ProductRow({ product, isFirst, isLast, disabled, perform }: Prod
 
       <div className="mt-3 flex flex-wrap gap-2">
         <Toggle
-          pressed={product.isAvailable}
+          active={product.isAvailable}
           disabled={disabled}
-          onLabel="Visible en el menú"
-          offLabel="Oculto en el menú"
+          label={product.isAvailable ? "Visible en el menú" : "Oculto en el menú"}
           onToggle={() => perform(() => setProductFlags(product.id, { isAvailable: !product.isAvailable }))}
         />
         <Toggle
-          pressed={product.isAgotado}
+          active={!product.isAgotado}
           disabled={disabled}
-          onLabel="Agotado"
-          offLabel="Disponible"
-          activeClass="border-amber-700 bg-amber-950/40 text-amber-200"
+          label={product.isAgotado ? "Agotado" : "Disponible"}
+          inactiveClass="border-amber-700 bg-amber-950/40 text-amber-200"
           onToggle={() => perform(() => setProductFlags(product.id, { isAgotado: !product.isAgotado }))}
         />
       </div>
@@ -126,31 +124,36 @@ export function ProductRow({ product, isFirst, isLast, disabled, perform }: Prod
 }
 
 function Toggle({
-  pressed,
+  active,
   disabled,
-  onLabel,
-  offLabel,
+  label,
   activeClass = "border-brand/40 bg-brand-soft text-brand-text",
+  inactiveClass = "border-line bg-surface-2 text-muted hover:text-white",
   onToggle,
 }: {
-  pressed: boolean;
+  active: boolean;
   disabled: boolean;
-  onLabel: string;
-  offLabel: string;
+  label: string;
   activeClass?: string;
+  inactiveClass?: string;
   onToggle: () => void;
 }) {
   return (
     <button
       type="button"
-      aria-pressed={pressed}
+      aria-pressed={active}
       disabled={disabled}
       onClick={onToggle}
-      className={`h-9 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-50 ${
-        pressed ? activeClass : "border-line bg-surface-2 text-muted hover:text-white"
+      className={`flex h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors disabled:opacity-50 ${
+        active ? activeClass : inactiveClass
       }`}
     >
-      {pressed ? onLabel : offLabel}
+      {active ? (
+        <Check className="size-3.5 shrink-0" aria-hidden="true" />
+      ) : (
+        <X className="size-3.5 shrink-0 opacity-50" aria-hidden="true" />
+      )}
+      {label}
     </button>
   );
 }

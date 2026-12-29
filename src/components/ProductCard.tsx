@@ -45,7 +45,7 @@ export function ProductCard({ product, quantity, onOpen, onAdjust }: ProductCard
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <h3 className="text-[0.95rem] font-semibold leading-snug">{product.name}</h3>
+            <h3 className="text-base font-bold leading-snug tracking-tight">{product.name}</h3>
           </div>
 
           {product.description && (

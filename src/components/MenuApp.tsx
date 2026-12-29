@@ -172,7 +172,7 @@ function MenuView({ settings, categories: baseCategories }: MenuAppProps) {
             {category.subcategories.map((subcategory) => (
               <div key={subcategory.id} className="space-y-3">
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-muted">
+                  <h3 className="text-lg font-bold text-white/90">
                     {subcategory.name}
                   </h3>
                   {subcategory.note && (
